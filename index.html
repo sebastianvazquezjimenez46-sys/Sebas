@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Carlita ❤️</title>
+
+<style>
+body{ 
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#5c0714,#a30f27);
+text-align:center;
+overflow:hidden;
+color:white;
+}
+
+/* fondo corazones */
+.fondo{
+position:fixed;
+width:100%;
+height:100%;
+z-index:0;
+}
+.fondo span{
+position:absolute;
+opacity:0.25;
+animation:flotar 12s linear infinite;
+}
+@keyframes flotar{
+from{transform:translateY(100vh);}
+to{transform:translateY(-10vh);}
+}
+
+/* tarjeta principal */
+.container{
+position:relative;
+z-index:2;
+max-width:850px;
+margin:auto;
+margin-top:30px;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(8px);
+box-shadow:0 0 25px rgba(255,0,80,0.4);
+}
+
+h1{
+margin-top:0;
+font-size:34px;
+text-shadow:0 0 10px rgba(255,255,255,0.5);
+}
+
+/* botones */
+button{
+background:#ff4b6e;
+border:none;
+padding:12px 18px;
+margin:6px;
+color:white;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+transition:0.2s;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+button:hover{
+transform:scale(1.08);
+}
+
+/* area juego */
+#gameArea{
+position:relative;
+width:100%;
+height:350px;
+border-radius:18px;
+border:2px dashed rgba(255,255,255,0.4);
+overflow:hidden;
+background:rgba(0,0,0,0.15);
+}
+
+/* corazones */
+.heart{
+position:absolute;
+font-size:34px;
+cursor:pointer;
+animation:caer 5s linear forwards;
+}
+@keyframes caer{
+from{transform:translateY(-70px);}
+to{transform:translateY(420px);}
+}
+.pop{animation:pop 0.25s forwards;}
+@keyframes pop{
+to{transform:scale(1.8);opacity:0;}
+}
+
+/* mensajes */
+.mensajeJuego{
+position:absolute;
+background:white;
+color:black;
+padding:10px 14px;
+border-radius:12px;
+font-size:14px;
+pointer-events:none;
+transform:translate(-50%,-50%);
+animation:fadeMensaje 2.2s forwards;
+}
+@keyframes fadeMensaje{
+from{opacity:1;}
+to{opacity:0;}
+}
+
+/* particulas */
+.particula{
+position:absolute;
+pointer-events:none;
+animation:explosion 0.8s forwards;
+}
+@keyframes explosion{
+from{opacity:1;transform:translate(0,0) scale(1);}
+to{opacity:0;transform:translate(var(--x),var(--y)) scale(0.3);}
+}
+
+/* latido */
+.latido{
+animation:latido 0.35s ease;
+}
+@keyframes latido{
+0%{transform:scale(1);}
+50%{transform:scale(1.02);}
+100%{transform:scale(1);}
+}
+
+.counter{font-size:18px;}
+.frase{
+opacity:0.7;
+font-size:14px;
+margin-bottom:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="fondo" id="fondo"></div>
+
+<div class="container" id="container">
+
+<h1>💖 Para Carlita 💖</h1>
+
+<div class="frase">Cada corazón que atrapes es un pedacito de mi ❤️</div>
+
+<button onclick="activarMusica()">🎵 Activar música</button>
+<button onclick="iniciarJuego()">🎮 Iniciar juego</button>
+
+<div class="counter">
+Corazones atrapados: <span id="score">0</span> ❤️
+</div>
+
+<div id="gameArea"></div>
+
+</div>
+
+<audio id="musica" loop>
+<source src="cancion.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="popSound">
+<source src="https://cdn.pixabay.com/audio/2022/03/10/audio_0e6b2a3a93.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let score=0;
+let juegoActivo=false;
+
+const mensajes=[
+"Eres mi lugar favorito ❤️",
+"Contigo todo es mejor 💖",
+"Tu sonrisa ilumina todo 😌",
+"Eres mi casualidad favorita ✨",
+"Siempre tú 💕",
+"Mi corazón solo late por ti",
+"Te amo en cada pensamiento y suspiro",
+"Eres mi poesía favorita",
+"Te amo por ser tú",
+"Te amo con alma,cuerpo y corazón",
+"Soy afortunado de tenerte",
+];
+
+function activarMusica(){
+document.getElementById("musica").play();
+}
+
+/* fondo */
+setInterval(()=>{
+const f=document.getElementById("fondo");
+const h=document.createElement("span");
+h.innerText="❤️";
+h.style.left=Math.random()*100+"%";
+f.appendChild(h);
+setTimeout(()=>h.remove(),12000);
+},900);
+
+function iniciarJuego(){
+if(juegoActivo)return;
+juegoActivo=true;
+setInterval(crearCorazon,850);
+}
+
+function crearCorazon(){
+const area=document.getElementById("gameArea");
+const heart=document.createElement("div");
+heart.classList.add("heart");
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*90+"%";
+
+heart.onclick=function(){
+
+document.getElementById("container").classList.add("latido");
+setTimeout(()=>container.classList.remove("latido"),350);
+
+document.getElementById("popSound").currentTime=0;
+document.getElementById("popSound").play();
+
+score++;
+document.getElementById("score").innerText=score;
+
+crearParticulas(heart);
+mostrarMensajeJuego(heart);
+
+heart.classList.add("pop");
+setTimeout(()=>heart.remove(),200);
+}
+
+area.appendChild(heart);
+setTimeout(()=>heart.remove(),5000);
+}
+
+function mostrarMensajeJuego(heart){
+const area=document.getElementById("gameArea");
+
+const rectHeart=heart.getBoundingClientRect();
+const rectArea=area.getBoundingClientRect();
+
+const x=rectHeart.left-rectArea.left+rectHeart.width/2;
+const y=rectHeart.top-rectArea.top+rectHeart.height/2;
+
+const mensaje=document.createElement("div");
+mensaje.classList.add("mensajeJuego");
+mensaje.innerText=mensajes[Math.floor(Math.random()*mensajes.length)];
+
+mensaje.style.left=x+"px";
+mensaje.style.top=y+"px";
+
+area.appendChild(mensaje);
+setTimeout(()=>mensaje.remove(),2200);
+}
+
+function crearParticulas(heart){
+const area=document.getElementById("gameArea");
+
+const rectHeart=heart.getBoundingClientRect();
+const rectArea=area.getBoundingClientRect();
+
+const x=rectHeart.left-rectArea.left+rectHeart.width/2;
+const y=rectHeart.top-rectArea.top+rectHeart.height/2;
+
+for(let i=0;i<14;i++){
+const p=document.createElement("div");
+p.classList.add("particula");
+p.innerHTML=Math.random()>0.5?"✨":"💖";
+
+const dx=(Math.random()*120-60)+"px";
+const dy=(Math.random()*120-60)+"px";
+
+p.style.left=x+"px";
+p.style.top=y+"px";
+p.style.setProperty("--x",dx);
+p.style.setProperty("--y",dy);
+
+area.appendChild(p);
+setTimeout(()=>p.remove(),800);
+}
+}
+</script>
+
+</body>
+</html>
+
